@@ -24,11 +24,11 @@ Passing the **AWS Certified DevOps Engineer - Professional (DOP-C02)** exam requ
 | Domain | Domain Name | Weight | Target Preparation Days |
 | :--- | :--- | :--- | :--- |
 | **Domain 1** | SDLC Automation | **22%** | Days 1 – 4 (Jul 29 – Aug 1) |
-| **Domain 2** | Configuration Management and IaC | **19%** | Days 5 – 8 (Aug 2 – Aug 5) |
+| **Domain 2** | Configuration Management and IaC | **17%** | Days 5 – 8 (Aug 2 – Aug 5) |
 | **Domain 3** | Resilient Cloud Solutions | **15%** | Days 9 – 11 (Aug 6 – Aug 8) |
 | **Domain 4** | Monitoring and Logging | **15%** | Days 12 – 14 (Aug 9 – Aug 11) |
 | **Domain 5** | Incident and Event Response | **14%** | Days 15 – 17 (Aug 12 – Aug 14) |
-| **Domain 6** | Security and Compliance | **15%** | Days 18 – 20 (Aug 15 – Aug 17) |
+| **Domain 6** | Security and Compliance | **17%** | Days 18 – 20 (Aug 15 – Aug 17) |
 | **Final Sprint**| Practice Exams & Revision | **—** | Days 21 – 23 (Aug 18 – Aug 20) |
 
 ---
@@ -84,11 +84,24 @@ Passing the **AWS Certified DevOps Engineer - Professional (DOP-C02)** exam requ
 - [ ] **Artifact Management & Caching**:
   - CodeBuild caching strategies (S3 cache vs Local Docker layer cache / Source cache).
   - CodeArtifact setup: Upstream repositories, domain policies, package versioning, VPC Endpoints for CodeArtifact.
+- [ ] **AWS CodeGuru** ⚠️ NEW — HIGH YIELD:
+  - CodeGuru Reviewer: Automated PR code analysis for security vulnerabilities, resource leaks, concurrency bugs.
+  - CodeGuru Profiler: Runtime CPU/memory hotspot detection with heap summary recommendations.
+  - Integration with CodeCommit and GitHub via repository association.
+- [ ] **Amazon ECR Deep Dive** ⚠️ NEW — HIGH YIELD:
+  - Lifecycle Policies: Expire untagged/old images automatically to control storage costs.
+  - Enhanced Scanning (Amazon Inspector): Continuous OS + package vulnerability scanning (vs Basic on-push only).
+  - Cross-Account Access via ECR repository resource policy.
+  - Pull-Through Cache: Mirror Docker Hub / Quay images into private ECR registry.
+- [ ] **Lambda Versions, Aliases & Provisioned Concurrency** ⚠️ NEW — HIGH YIELD:
+  - Versions: Immutable code+config snapshots. Aliases: Named pointers (PROD, STAGING) with weighted routing.
+  - Weighted Alias: Route 90% to v5, 10% to v6 for canary traffic shifting.
+  - Provisioned Concurrency: Pre-warm execution environments to eliminate cold start latency.
 - [ ] **Exam Scenario Mastered**: Accelerating CodeBuild build times for Docker images using local caching and Amazon ECR caching layers.
 
 ---
 
-### 🛠️ PHASE 2: Configuration Management & IaC (Domain 2 | 19% Weight)
+### 🛠️ PHASE 2: Configuration Management & IaC (Domain 2 | 17% Weight)
 **Focus**: CloudFormation advanced patterns, AWS CDK, Systems Manager (SSM), AppConfig, Elastic Beanstalk.
 
 #### 📌 Day 5 (August 2): Advanced Infrastructure as Code (AWS CloudFormation)
@@ -164,7 +177,15 @@ Passing the **AWS Certified DevOps Engineer - Professional (DOP-C02)** exam requ
   - NLB Cross-Zone Load Balancing, TLS Termination, Elastic IP attachment.
 - [ ] **Exam Scenario Mastered**: Gracefully draining connections and flushing local logs from EC2 instances during ASG scale-in events.
 
-#### 📌 Day 11 (August 8): Multi-Region Data Resiliency & Disaster Recovery (DR) Strategies
+#### 📌 Day 11 (August 8): Multi-Region Data Resiliency, DR Strategies & Chaos Engineering
+- [ ] **AWS Fault Injection Simulator (FIS)** ⚠️ NEW — HIGH YIELD:
+  - Chaos Engineering: Experiment templates (actions, targets, stop conditions).
+  - Supported faults: EC2 stop/terminate, ECS task stop, RDS failover, network latency injection, AZ outage simulation.
+  - Stop Conditions: Always define CloudWatch Alarm to halt experiment if impact exceeds threshold.
+  - Exam pattern: "validate application survives AZ failure with zero manual steps" → AWS FIS.
+- [ ] **Multi-AZ vs Multi-Region Distinction** ⚠️ NEW — HIGH YIELD:
+  - Multi-AZ: Protects single data center failure within region. RDS Multi-AZ = ~2 min automatic failover.
+  - Multi-Region: Protects full regional outage. Requires Aurora Global DB / DynamoDB Global Tables / S3 CRR.
 - [ ] **AWS Data Resiliency Services**:
   - Amazon Aurora Global Databases: Storage-level replication (< 1 second latency), regional failover (managed RTO < 1 min).
   - Amazon DynamoDB Global Tables: Multi-region active-active replication, conflict resolution (last-writer-wins).
@@ -201,6 +222,13 @@ Passing the **AWS Certified DevOps Engineer - Professional (DOP-C02)** exam requ
 - [ ] **Synthetic Monitoring & User Experience**:
   - CloudWatch Synthetics: Writing Node.js / Python Puppeteer canaries for continuous REST API & UI testing.
   - CloudWatch RUM (Real User Monitoring) & CloudWatch Application Signals.
+- [ ] **Amazon CloudWatch Evidently** ⚠️ NEW — HIGH YIELD:
+  - Feature Flags: Roll out features to % of users without redeployment.
+  - A/B Experiments: Measure metric impact of feature variations on real users.
+  - KEY DISTINCTION: Evidently = feature rollout/experimentation per user. AppConfig = configuration values/files for all users.
+- [ ] **AWS Trusted Advisor Integration** ⚠️ NEW:
+  - Service Limits checks → EventBridge → Lambda/SNS for automated capacity alerts.
+  - Requires Business or Enterprise Support for programmatic API access.
 - [ ] **Exam Scenario Mastered**: Reducing alarm noise by replacing 50 single-metric alarms with Composite Alarms and Anomaly Detection thresholds.
 
 #### 📌 Day 14 (August 11): Distributed Tracing (AWS X-Ray) & APM Observability
@@ -219,21 +247,43 @@ Passing the **AWS Certified DevOps Engineer - Professional (DOP-C02)** exam requ
 ### ⚡ PHASE 5: Incident & Event Response (Domain 5 | 14% Weight)
 **Focus**: EventBridge routing, AWS Config rules, automated remediation, incident management.
 
-#### 📌 Day 15 (August 12): Event-Driven Automation with Amazon EventBridge
+#### 📌 Day 15 (August 12): Event-Driven Automation with EventBridge, Step Functions & SQS/SNS
 - [ ] **Amazon EventBridge Architecture**:
   - Event Buses: Default, Custom, Partner Event Buses.
   - EventBridge Event Patterns: Matching JSON structures, content filtering (prefix, numeric range, exists matching).
   - Cross-Account Event Routing: Event Bus Target configuration, IAM policies allowing `events:PutEvents`.
   - EventBridge Pipes: Source -> Filter -> Transform -> Target (API Destinations, Step Functions, SQS, Kinesis).
   - Dead Letter Queues (DLQ) & Retry Policies for failed event invocations.
+- [ ] **AWS Step Functions** ⚠️ NEW — HIGH YIELD:
+  - Standard vs Express Workflows (duration, exactly-once vs at-least-once, pricing).
+  - States: Task, Choice, Wait, Parallel, Map, Pass, Succeed, Fail.
+  - Retry with exponential backoff: `IntervalSeconds`, `MaxAttempts`, `BackoffRate`.
+  - Catch: Fallback state on unrecoverable errors.
+  - `.waitForTaskToken` integration pattern for human approval or external system callbacks.
+  - Exam pattern: "multi-step remediation with error handling and branching logic" → Step Functions over Lambda chains.
+- [ ] **Amazon SQS & SNS DevOps Patterns** ⚠️ NEW — HIGH YIELD:
+  - SQS FIFO vs Standard: When order matters, use FIFO with `MessageGroupId`.
+  - Dead Letter Queue (DLQ): Set `maxReceiveCount`, configure CloudWatch alarm on DLQ depth.
+  - Visibility Timeout: Must be ≥ consumer Lambda timeout to prevent duplicate processing.
+  - SNS Fan-Out: One topic → multiple SQS queues for parallel, decoupled processing.
+  - SNS Message Filtering: Route specific event types to correct subscriber queues.
 - [ ] **Exam Scenario Mastered**: Routing security events real-time from 50 AWS workload accounts to a Security Operations Center (SOC) AWS account.
 
-#### 📌 Day 16 (August 13): Automated Remediation with AWS Config & SSM
+#### 📌 Day 16 (August 13): Automated Remediation with AWS Config, Config Aggregators & SSM
 - [ ] **AWS Config & Compliance Governance**:
   - AWS Config Managed Rules vs Custom Config Rules (Lambda-backed).
   - Config Conformance Packs: Deploying rule bundles across Organization OUs.
   - Automated Remediation Actions: Mapping AWS Config non-compliant evaluation results to SSM Automation Documents.
   - Remediation Retries, Parameter mapping (e.g., passing non-compliant `ResourceId` to SSM).
+- [ ] **AWS Config Aggregators** ⚠️ NEW — HIGH YIELD:
+  - Organization Aggregator: Auto-discovers all accounts in org, aggregates compliance across all regions into Security account.
+  - Individual Account Aggregator: Manually specify source accounts.
+  - Aggregated data is READ-ONLY — remediation triggered from source accounts.
+  - Exam pattern: "single compliance dashboard across 80 accounts" → Config Aggregator (NOT Lambda polling each account).
+- [ ] **AWS Chatbot** ⚠️ NEW:
+  - SNS → AWS Chatbot → Slack / Microsoft Teams / Amazon Chime.
+  - Supports running SSM runbooks directly from Slack during incident response.
+  - Exam pattern: "notify on-call engineers in Slack when CodePipeline fails" → CloudWatch Alarm → SNS → AWS Chatbot.
 - [ ] **Auto-Healing Infrastructure Patterns**:
   - EventBridge detecting GuardDuty finding -> triggering Lambda -> revoking malicious IAM permissions / isolating EC2 Security Group.
   - Auto-scaling instance termination -> EventBridge notification -> Automated EBS snapshot & EC2 state dump.
@@ -251,7 +301,7 @@ Passing the **AWS Certified DevOps Engineer - Professional (DOP-C02)** exam requ
 
 ---
 
-### 🛡️ PHASE 6: Security, Compliance & Governance (Domain 6 | 15% Weight)
+### 🛡️ PHASE 6: Security, Compliance & Governance (Domain 6 | 17% Weight)
 **Focus**: Multi-Account governance, Control Tower, Guardrails, IAM advanced policies, KMS, Secrets Manager, Security auditing.
 
 #### 📌 Day 18 (August 15): AWS Organizations, Control Tower & Governance

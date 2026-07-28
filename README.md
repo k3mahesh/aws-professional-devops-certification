@@ -22,11 +22,11 @@ Use the index below to navigate directly to any section of the learning path:
 
 - 📅 **[Master 23-Day Roadmap (ROADMAP.md)](ROADMAP.md)** — Comprehensive daily breakdown (July 29 – August 20).
 - 🚀 **[Domain 1: SDLC Automation (01-sdlc-automation/)](01-sdlc-automation/README.md)** — CI/CD, Code Suite, Deployment Strategies (22%).
-- 🛠️ **[Domain 2: Configuration Management & IaC (02-configuration-management-iac/)](02-configuration-management-iac/README.md)** — CloudFormation, CDK, SSM, AppConfig (19%).
+- 🛠️ **[Domain 2: Configuration Management & IaC (02-configuration-management-iac/)](02-configuration-management-iac/README.md)** — CloudFormation, CDK, SSM, AppConfig (17%).
 - 🌐 **[Domain 3: Resilient Cloud Solutions (03-resilient-cloud-solutions/)](03-resilient-cloud-solutions/README.md)** — Route 53, Multi-Region DR, ASG, Global Databases (15%).
 - 👁️ **[Domain 4: Monitoring and Logging (04-monitoring-and-logging/)](04-monitoring-and-logging/README.md)** — CloudWatch, X-Ray, Centralized Logging, Kinesis (15%).
 - ⚡ **[Domain 5: Incident and Event Response (05-incident-event-response/)](05-incident-event-response/README.md)** — EventBridge, AWS Config, SSM Automation (14%).
-- 🛡️ **[Domain 6: Security and Compliance (06-security-and-compliance/)](06-security-and-compliance/README.md)** — Organizations, Control Tower, KMS, IAM, GuardDuty (15%).
+- 🛡️ **[Domain 6: Security and Compliance (06-security-and-compliance/)](06-security-and-compliance/README.md)** — Organizations, Control Tower, KMS, IAM, GuardDuty (17%).
 - 🏆 **[Domain 7: Practice & Scenario Drills (07-practice-and-scenarios/)](07-practice-and-scenarios/README.md)** — Full Mock Exams, Exam Strategy & Weak Spot Drills.
 
 ---
@@ -106,7 +106,7 @@ Keep these golden rules in mind while reviewing scenario questions:
 2. **CloudFormation `UPDATE_ROLLBACK_FAILED`**:
    - Do NOT delete the stack! Use `ContinueUpdateRollback` with `ResourcesToSkip` to skip the specific resource causing the rollback block.
 3. **Zero Downtime Configuration Updates**:
-   - AppConfig deployment strategy + CloudWatch Alarm monitoring = safest dynamic configuration updates without redeploying code.
+   - AppConfig deployment strategy + CloudWatch Alarm monitoring = safest dynamic configuration updates without redeploying code. **AppConfig = config values for all. Evidently = feature flags per user.**
 4. **Centralized Log Aggregation**:
    - Route logs via CloudWatch Logs Subscription Filter -> Kinesis Data Firehose (or Kinesis Data Streams) -> S3 / OpenSearch. Use cross-account IAM roles with `PutRecord` / `PutRecords`.
 5. **Least Operational Overhead for Auto-Remediation**:
@@ -115,6 +115,20 @@ Keep these golden rules in mind while reviewing scenario questions:
    - GuardDuty Finding -> EventBridge Event Pattern -> Lambda -> Revoke Security Group rules or detach IAM policy.
 7. **CloudTrail Integrity**:
    - Enable **Log File Validation** on CloudTrail to generate SHA-256 digest files signed by RSA keys to prove logs have not been tampered with.
+8. **Step Functions vs Lambda Chaining** ⚠️ NEW:
+   - Multi-step workflows with error handling, retry logic, branching, or human approval → **Step Functions**. Simple single invocation → Lambda. Never chain Lambda → Lambda directly in exam answers.
+9. **SQS Visibility Timeout Rule** ⚠️ NEW:
+   - Visibility Timeout MUST be ≥ Lambda function timeout. If Lambda times out while message is invisible, SQS will re-deliver the message, causing duplicates.
+10. **ECR Cross-Account Image Pull** ⚠️ NEW:
+    - ECR requires BOTH a repository resource policy (granting `ecr:BatchGetImage`, `ecr:GetDownloadUrlForLayer` to target account) AND `ecr:GetAuthorizationToken` in the target account IAM role.
+11. **AWS FIS (Chaos Engineering)** ⚠️ NEW:
+    - Always define a CloudWatch Alarm as a **stop condition** in FIS experiments. Without it, the fault injection continues even if your system is fully degraded.
+12. **Config Aggregator vs Lambda Polling** ⚠️ NEW:
+    - "Centralized compliance dashboard across 80 accounts" → **AWS Config Aggregator (Organization type)**, NOT a custom Lambda that calls Config API per account. Aggregator requires zero per-account setup.
+13. **Lambda Canary Rollback** ⚠️ NEW:
+    - Lambda traffic shifting via CodeDeploy alias + `DeploymentPreference` Canary type automatically rolls back if the CloudWatch Alarm in `DeploymentPreference.Alarms` fires during the canary window.
+14. **Domain Weights Correction** ⚠️ IMPORTANT:
+    - Official DOP-C02: Domain 2 (Config Mgmt/IaC) = **17%**, Domain 6 (Security) = **17%**. Security is equal weight to IaC — do NOT under-study it!
 
 ---
 
